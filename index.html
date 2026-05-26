@@ -1,0 +1,1260 @@
+ 
+
+                        <!DOCTYPE html>
+                        <html lang="en">
+                        <head>
+                            <meta charset="UTF-8">
+                            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+							<style>
+								body {
+									background-color: white; /* Ensure the iframe has a white background */
+								}
+
+								
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: #1a1a2e;
+            min-height: 100vh;
+            font-family: 'Segoe UI', sans-serif;
+            color: white;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 1.8rem;
+            margin-bottom: 6px;
+            color: #ffffff;
+            letter-spacing: 3px;
+        }
+
+        p.subtitle {
+            text-align: center;
+            font-size: 0.8rem;
+            opacity: 0.45;
+            margin-bottom: 16px;
+            letter-spacing: 2px;
+        }
+
+        /* ── 범례 ── */
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 0.85rem;
+            padding: 6px 16px;
+            border-radius: 30px;
+            border: 1px solid rgba(255,255,255,0.15);
+            background: rgba(255,255,255,0.05);
+        }
+
+        .legend-color {
+            width: 14px;
+            height: 14px;
+            border-radius: 4px;
+        }
+
+        /* ── 주기율표 ── */
+        .periodic-table {
+            display: grid;
+            grid-template-columns: repeat(18, 1fr);
+            gap: 3px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* ── 원소 카드 ── */
+        .element {
+            aspect-ratio: 1;
+            border-radius: 6px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            padding: 2px;
+            position: relative;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .element:hover {
+            transform: scale(1.4);
+            z-index: 10;
+            border-color: rgba(255,255,255,0.7);
+        }
+
+        .element .atomic-number {
+            font-size: 0.46rem;
+            opacity: 0.75;
+            line-height: 1;
+        }
+
+        .element .symbol {
+            font-size: 1rem;
+            font-weight: 800;
+            line-height: 1.1;
+        }
+
+        .element .ename {
+            font-size: 0.36rem;
+            opacity: 0.9;
+            line-height: 1;
+        }
+
+        /* ══════════════════
+           3가지 색상만 사용
+           금속    : #E8A838 (따뜻한 황금)
+           준금속  : #4CAF82 (청록 초록)
+           비금속  : #5B8DEF (차분한 파랑)
+        ══════════════════ */
+
+        .metal     { background: #c8861e; color: #fff; }
+        .metalloid { background: #2e8b5e; color: #fff; }
+        .nonmetal  { background: #2e5bbf; color: #fff; }
+
+        /* hover 시 더 밝게 */
+        .metal:hover     { background: #E8A838; box-shadow: 0 0 16px #E8A83888; }
+        .metalloid:hover { background: #4CAF82; box-shadow: 0 0 16px #4CAF8288; }
+        .nonmetal:hover  { background: #5B8DEF; box-shadow: 0 0 16px #5B8DEF88; }
+
+        /* 빈 칸 */
+        .empty {
+            background: transparent;
+            border: none;
+            cursor: default;
+            pointer-events: none;
+        }
+
+        /* 란타넘족/악티늄족 라벨 */
+        .series-label {
+            aspect-ratio: 1;
+            background: rgba(255,255,255,0.04);
+            border: 1px dashed rgba(255,255,255,0.2);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.4rem;
+            text-align: center;
+            opacity: 0.6;
+            line-height: 1.4;
+        }
+
+        .separator-row {
+            grid-column: 1 / -1;
+            height: 8px;
+        }
+
+        /* ── 모달 ── */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.75);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-overlay.active { display: flex; }
+
+        .modal {
+            background: #16213e;
+            border: 1.5px solid rgba(255,255,255,0.15);
+            border-radius: 20px;
+            padding: 0;
+            max-width: 420px;
+            width: 92%;
+            position: relative;
+            overflow: hidden;
+            animation: popIn 0.25s cubic-bezier(.34,1.56,.64,1);
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.6); opacity: 0; }
+            to   { transform: scale(1);   opacity: 1; }
+        }
+
+        /* 모달 상단 색상 헤더 */
+        .modal-header {
+            padding: 24px 24px 20px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .modal-symbol-box {
+            width: 76px; height: 76px;
+            border-radius: 14px;
+            background: rgba(255,255,255,0.12);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            border: 2px solid rgba(255,255,255,0.2);
+        }
+
+        .modal-symbol-box .m-num  { font-size: 0.6rem; opacity: 0.65; }
+        .modal-symbol-box .m-sym  { font-size: 2.3rem; font-weight: 800; line-height: 1; }
+        .modal-symbol-box .m-mass { font-size: 0.52rem; opacity: 0.7; }
+
+        .modal-title h2 { font-size: 1.5rem; font-weight: 700; }
+        .modal-title p  { font-size: 0.75rem; opacity: 0.55; margin-top: 4px; }
+
+        .modal-close {
+            position: absolute;
+            top: 14px; right: 18px;
+            font-size: 1.3rem;
+            cursor: pointer;
+            opacity: 0.45;
+            transition: opacity 0.2s;
+        }
+        .modal-close:hover { opacity: 1; }
+
+        /* 모달 본문 */
+        .modal-body {
+            padding: 0 24px 24px;
+        }
+
+        /* 뱃지 */
+        .badges {
+            display: flex;
+            gap: 7px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+
+        .badge {
+            padding: 4px 13px;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            border: 1.5px solid rgba(255,255,255,0.25);
+            background: rgba(255,255,255,0.08);
+            color: #fff;
+        }
+
+        /* 색상 강조 뱃지 */
+        .badge-colored {
+            border-color: currentColor;
+        }
+
+        /* 정보 카드 */
+        .modal-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .info-card {
+            background: rgba(255,255,255,0.06);
+            border-radius: 10px;
+            padding: 10px 6px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.09);
+        }
+
+        .info-card .label {
+            font-size: 0.58rem;
+            opacity: 0.45;
+            margin-bottom: 5px;
+        }
+
+        .info-card .value {
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+        /* 설명 */
+        .modal-desc {
+            font-size: 0.82rem;
+            line-height: 1.7;
+            opacity: 0.78;
+            background: rgba(255,255,255,0.04);
+            border-radius: 10px;
+            padding: 12px 14px;
+            border: 1px solid rgba(255,255,255,0.07);
+        }
+
+        /* 반응형 */
+        @media (max-width: 700px) {
+            .element .symbol { font-size: 0.65rem; }
+            .element .ename  { display: none; }
+            .element .atomic-number { font-size: 0.35rem; }
+            h1 { font-size: 1.2rem; }
+        }
+    
+
+							</style>
+                        </head>
+                        <body>
+                            <!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>주기율표 시뮬레이션</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: #1a1a2e;
+            min-height: 100vh;
+            font-family: 'Segoe UI', sans-serif;
+            color: white;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 1.8rem;
+            margin-bottom: 6px;
+            color: #ffffff;
+            letter-spacing: 3px;
+        }
+
+        p.subtitle {
+            text-align: center;
+            font-size: 0.8rem;
+            opacity: 0.45;
+            margin-bottom: 16px;
+            letter-spacing: 2px;
+        }
+
+        /* ── 범례 ── */
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 0.85rem;
+            padding: 6px 16px;
+            border-radius: 30px;
+            border: 1px solid rgba(255,255,255,0.15);
+            background: rgba(255,255,255,0.05);
+        }
+
+        .legend-color {
+            width: 14px;
+            height: 14px;
+            border-radius: 4px;
+        }
+
+        /* ── 주기율표 ── */
+        .periodic-table {
+            display: grid;
+            grid-template-columns: repeat(18, 1fr);
+            gap: 3px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* ── 원소 카드 ── */
+        .element {
+            aspect-ratio: 1;
+            border-radius: 6px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            padding: 2px;
+            position: relative;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .element:hover {
+            transform: scale(1.4);
+            z-index: 10;
+            border-color: rgba(255,255,255,0.7);
+        }
+
+        .element .atomic-number {
+            font-size: 0.46rem;
+            opacity: 0.75;
+            line-height: 1;
+        }
+
+        .element .symbol {
+            font-size: 1rem;
+            font-weight: 800;
+            line-height: 1.1;
+        }
+
+        .element .ename {
+            font-size: 0.36rem;
+            opacity: 0.9;
+            line-height: 1;
+        }
+
+        /* ══════════════════
+           3가지 색상만 사용
+           금속    : #E8A838 (따뜻한 황금)
+           준금속  : #4CAF82 (청록 초록)
+           비금속  : #5B8DEF (차분한 파랑)
+        ══════════════════ */
+
+        .metal     { background: #c8861e; color: #fff; }
+        .metalloid { background: #2e8b5e; color: #fff; }
+        .nonmetal  { background: #2e5bbf; color: #fff; }
+
+        /* hover 시 더 밝게 */
+        .metal:hover     { background: #E8A838; box-shadow: 0 0 16px #E8A83888; }
+        .metalloid:hover { background: #4CAF82; box-shadow: 0 0 16px #4CAF8288; }
+        .nonmetal:hover  { background: #5B8DEF; box-shadow: 0 0 16px #5B8DEF88; }
+
+        /* 빈 칸 */
+        .empty {
+            background: transparent;
+            border: none;
+            cursor: default;
+            pointer-events: none;
+        }
+
+        /* 란타넘족/악티늄족 라벨 */
+        .series-label {
+            aspect-ratio: 1;
+            background: rgba(255,255,255,0.04);
+            border: 1px dashed rgba(255,255,255,0.2);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.4rem;
+            text-align: center;
+            opacity: 0.6;
+            line-height: 1.4;
+        }
+
+        .separator-row {
+            grid-column: 1 / -1;
+            height: 8px;
+        }
+
+        /* ── 모달 ── */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.75);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-overlay.active { display: flex; }
+
+        .modal {
+            background: #16213e;
+            border: 1.5px solid rgba(255,255,255,0.15);
+            border-radius: 20px;
+            padding: 0;
+            max-width: 420px;
+            width: 92%;
+            position: relative;
+            overflow: hidden;
+            animation: popIn 0.25s cubic-bezier(.34,1.56,.64,1);
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.6); opacity: 0; }
+            to   { transform: scale(1);   opacity: 1; }
+        }
+
+        /* 모달 상단 색상 헤더 */
+        .modal-header {
+            padding: 24px 24px 20px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .modal-symbol-box {
+            width: 76px; height: 76px;
+            border-radius: 14px;
+            background: rgba(255,255,255,0.12);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            border: 2px solid rgba(255,255,255,0.2);
+        }
+
+        .modal-symbol-box .m-num  { font-size: 0.6rem; opacity: 0.65; }
+        .modal-symbol-box .m-sym  { font-size: 2.3rem; font-weight: 800; line-height: 1; }
+        .modal-symbol-box .m-mass { font-size: 0.52rem; opacity: 0.7; }
+
+        .modal-title h2 { font-size: 1.5rem; font-weight: 700; }
+        .modal-title p  { font-size: 0.75rem; opacity: 0.55; margin-top: 4px; }
+
+        .modal-close {
+            position: absolute;
+            top: 14px; right: 18px;
+            font-size: 1.3rem;
+            cursor: pointer;
+            opacity: 0.45;
+            transition: opacity 0.2s;
+        }
+        .modal-close:hover { opacity: 1; }
+
+        /* 모달 본문 */
+        .modal-body {
+            padding: 0 24px 24px;
+        }
+
+        /* 뱃지 */
+        .badges {
+            display: flex;
+            gap: 7px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+
+        .badge {
+            padding: 4px 13px;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            border: 1.5px solid rgba(255,255,255,0.25);
+            background: rgba(255,255,255,0.08);
+            color: #fff;
+        }
+
+        /* 색상 강조 뱃지 */
+        .badge-colored {
+            border-color: currentColor;
+        }
+
+        /* 정보 카드 */
+        .modal-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .info-card {
+            background: rgba(255,255,255,0.06);
+            border-radius: 10px;
+            padding: 10px 6px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.09);
+        }
+
+        .info-card .label {
+            font-size: 0.58rem;
+            opacity: 0.45;
+            margin-bottom: 5px;
+        }
+
+        .info-card .value {
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+        /* 설명 */
+        .modal-desc {
+            font-size: 0.82rem;
+            line-height: 1.7;
+            opacity: 0.78;
+            background: rgba(255,255,255,0.04);
+            border-radius: 10px;
+            padding: 12px 14px;
+            border: 1px solid rgba(255,255,255,0.07);
+        }
+
+        /* 반응형 */
+        @media (max-width: 700px) {
+            .element .symbol { font-size: 0.65rem; }
+            .element .ename  { display: none; }
+            .element .atomic-number { font-size: 0.35rem; }
+            h1 { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+<h1>⚗️ 주기율표 시뮬레이션</h1>
+<p class="subtitle">원소를 클릭하면 상세 정보를 볼 수 있어요</p>
+
+<!-- 범례 -->
+<div class="legend">
+    <div class="legend-item">
+        <div class="legend-color" style="background:#E8A838"></div>
+        <span>금속</span>
+    </div>
+    <div class="legend-item">
+        <div class="legend-color" style="background:#4CAF82"></div>
+        <span>준금속</span>
+    </div>
+    <div class="legend-item">
+        <div class="legend-color" style="background:#5B8DEF"></div>
+        <span>비금속</span>
+    </div>
+</div>
+
+<div class="periodic-table" id="periodicTable"></div>
+
+<!-- 모달 -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+    <div class="modal">
+        <span class="modal-close" onclick="closeModalDirect()">✕</span>
+
+        <div class="modal-header" id="mHeader">
+            <div class="modal-symbol-box">
+                <span class="m-num"  id="mNum"></span>
+                <span class="m-sym"  id="mSym"></span>
+                <span class="m-mass" id="mMass"></span>
+            </div>
+            <div class="modal-title">
+                <h2 id="mName"></h2>
+                <p  id="mSub"></p>
+            </div>
+        </div>
+
+        <div class="modal-body">
+            <div class="badges" id="mBadges"></div>
+            <div class="modal-info" id="mInfo"></div>
+            <div class="modal-desc" id="mDesc"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+// =====================================================
+//  분류 함수
+// =====================================================
+const METALLOID_NUMS = [5, 14, 32, 33, 51, 52, 84];
+const NONMETAL_NUMS  = [1, 2, 6, 7, 8, 9, 10,
+                        15, 16, 17, 18,
+                        34, 35, 36,
+                        53, 54,
+                        85, 86, 117, 118];
+
+function getTypeClass(num){
+    if(METALLOID_NUMS.includes(num)) return 'metalloid';
+    if(NONMETAL_NUMS.includes(num))  return 'nonmetal';
+    return 'metal';
+}
+
+function getTypeName(num){
+    if(METALLOID_NUMS.includes(num)) return '준금속';
+    if(NONMETAL_NUMS.includes(num))  return '비금속';
+    return '금속';
+}
+
+function getTypeColor(num){
+    if(METALLOID_NUMS.includes(num)) return '#4CAF82';
+    if(NONMETAL_NUMS.includes(num))  return '#5B8DEF';
+    return '#E8A838';
+}
+
+function getDetailName(el){
+    if(el.period === 9)  return '란타넘족 (금속)';
+    if(el.period === 10) return '악티늄족 (금속)';
+    const halogen = [9,17,35,53,85,117];
+    const noble   = [2,10,18,36,54,86,118];
+    if(METALLOID_NUMS.includes(el.num)) return '준금속';
+    if(noble.includes(el.num))   return '비활성 기체 (비금속)';
+    if(halogen.includes(el.num)) return '할로젠 (비금속)';
+    if(NONMETAL_NUMS.includes(el.num)) return '비금속';
+    if(el.group === 1) return '알칼리 금속';
+    if(el.group === 2) return '알칼리 토금속';
+    if(el.group >= 3 && el.group <= 12) return '전이 금속';
+    return '금속';
+}
+
+// =====================================================
+//  원소 데이터
+// =====================================================
+const elements = [
+  // 1주기
+  {num:1,  sym:"H",  name:"수소",        period:1, group:1,  mass:"1.008",  state:"기체", desc:"우주에서 가장 풍부한 원소. 연료전지, 물(H₂O)의 구성 성분."},
+  {num:2,  sym:"He", name:"헬륨",        period:1, group:18, mass:"4.003",  state:"기체", desc:"비활성 기체 중 가장 가벼움. 풍선·MRI 냉각제로 사용."},
+  // 2주기
+  {num:3,  sym:"Li", name:"리튬",        period:2, group:1,  mass:"6.941",  state:"고체", desc:"가장 가벼운 금속. 리튬이온 배터리 핵심 소재."},
+  {num:4,  sym:"Be", name:"베릴륨",      period:2, group:2,  mass:"9.012",  state:"고체", desc:"단단하고 가벼운 금속. 항공우주 소재로 사용."},
+  {num:5,  sym:"B",  name:"붕소",        period:2, group:13, mass:"10.81",  state:"고체", desc:"준금속. 반도체·유리 제조에 활용."},
+  {num:6,  sym:"C",  name:"탄소",        period:2, group:14, mass:"12.01",  state:"고체", desc:"생명의 기본 원소. 다이아몬드·흑연·탄소나노튜브 형성."},
+  {num:7,  sym:"N",  name:"질소",        period:2, group:15, mass:"14.01",  state:"기체", desc:"공기의 78% 차지. 비료·폭발물 원료."},
+  {num:8,  sym:"O",  name:"산소",        period:2, group:16, mass:"16.00",  state:"기체", desc:"공기의 21%. 호흡·연소에 필수."},
+  {num:9,  sym:"F",  name:"플루오린",    period:2, group:17, mass:"19.00",  state:"기체", desc:"가장 강한 산화제. 치약·테플론 코팅에 사용."},
+  {num:10, sym:"Ne", name:"네온",        period:2, group:18, mass:"20.18",  state:"기체", desc:"비활성 기체. 네온사인에 사용."},
+  // 3주기
+  {num:11, sym:"Na", name:"나트륨",      period:3, group:1,  mass:"22.99",  state:"고체", desc:"소금(NaCl)의 구성. 신경 신호 전달에 중요."},
+  {num:12, sym:"Mg", name:"마그네슘",    period:3, group:2,  mass:"24.31",  state:"고체", desc:"가벼운 금속. 합금·엽록소 구성 원소."},
+  {num:13, sym:"Al", name:"알루미늄",    period:3, group:13, mass:"26.98",  state:"고체", desc:"지각에서 가장 풍부한 금속. 캔·항공기 소재."},
+  {num:14, sym:"Si", name:"규소",        period:3, group:14, mass:"28.09",  state:"고체", desc:"반도체의 핵심 원소. 모래의 주성분."},
+  {num:15, sym:"P",  name:"인",          period:3, group:15, mass:"30.97",  state:"고체", desc:"DNA·ATP의 구성 성분. 비료에 필수."},
+  {num:16, sym:"S",  name:"황",          period:3, group:16, mass:"32.07",  state:"고체", desc:"노란색 비금속. 황산 제조·화약 원료."},
+  {num:17, sym:"Cl", name:"염소",        period:3, group:17, mass:"35.45",  state:"기체", desc:"소독제·표백제. 소금(NaCl)의 구성."},
+  {num:18, sym:"Ar", name:"아르곤",      period:3, group:18, mass:"39.95",  state:"기체", desc:"공기 중 세 번째로 많은 기체. 용접 보호가스."},
+  // 4주기
+  {num:19, sym:"K",  name:"칼륨",        period:4, group:1,  mass:"39.10",  state:"고체", desc:"세포 내 삼투압 조절. 비료의 주성분."},
+  {num:20, sym:"Ca", name:"칼슘",        period:4, group:2,  mass:"40.08",  state:"고체", desc:"뼈와 치아 구성. 시멘트·석회석의 주성분."},
+  {num:21, sym:"Sc", name:"스칸듐",      period:4, group:3,  mass:"44.96",  state:"고체", desc:"희토류 금속. 항공기 합금에 소량 사용."},
+  {num:22, sym:"Ti", name:"타이타늄",    period:4, group:4,  mass:"47.87",  state:"고체", desc:"강하고 가벼운 금속. 항공기·의료 임플란트."},
+  {num:23, sym:"V",  name:"바나듐",      period:4, group:5,  mass:"50.94",  state:"고체", desc:"강철 합금에 사용. 촉매 역할."},
+  {num:24, sym:"Cr", name:"크로뮴",      period:4, group:6,  mass:"52.00",  state:"고체", desc:"스테인리스강의 주요 성분. 도금에 사용."},
+  {num:25, sym:"Mn", name:"망가니즈",    period:4, group:7,  mass:"54.94",  state:"고체", desc:"철강 합금. 건전지 성분."},
+  {num:26, sym:"Fe", name:"철",          period:4, group:8,  mass:"55.85",  state:"고체", desc:"가장 많이 쓰이는 금속. 헤모글로빈 구성."},
+  {num:27, sym:"Co", name:"코발트",      period:4, group:9,  mass:"58.93",  state:"고체", desc:"배터리·합금 소재. 파란색 안료 원료."},
+  {num:28, sym:"Ni", name:"니켈",        period:4, group:10, mass:"58.69",  state:"고체", desc:"스테인리스강·동전 합금. 촉매 사용."},
+  {num:29, sym:"Cu", name:"구리",        period:4, group:11, mass:"63.55",  state:"고체", desc:"전기 전도성 우수. 전선·동전·배관."},
+  {num:30, sym:"Zn", name:"아연",        period:4, group:12, mass:"65.38",  state:"고체", desc:"도금·합금(황동). 인체 필수 미네랄."},
+  {num:31, sym:"Ga", name:"갈륨",        period:4, group:13, mass:"69.72",  state:"고체", desc:"LED·반도체 소재. 손 위에서 녹는 금속."},
+  {num:32, sym:"Ge", name:"저마늄",      period:4, group:14, mass:"72.63",  state:"고체", desc:"반도체 소재. 광섬유 케이블에 사용."},
+  {num:33, sym:"As", name:"비소",        period:4, group:15, mass:"74.92",  state:"고체", desc:"준금속. 반도체·독성 물질로 유명."},
+  {num:34, sym:"Se", name:"셀레늄",      period:4, group:16, mass:"78.97",  state:"고체", desc:"광전지·카메라 노출계에 사용."},
+  {num:35, sym:"Br", name:"브로민",      period:4, group:17, mass:"79.90",  state:"액체", desc:"상온에서 액체인 비금속 원소 중 하나."},
+  {num:36, sym:"Kr", name:"크립톤",      period:4, group:18, mass:"83.80",  state:"기체", desc:"비활성 기체. 형광등·레이저에 사용."},
+  // 5주기
+  {num:37, sym:"Rb", name:"루비듐",      period:5, group:1,  mass:"85.47",  state:"고체", desc:"반응성 강한 금속. GPS 원자시계에 활용."},
+  {num:38, sym:"Sr", name:"스트론튬",    period:5, group:2,  mass:"87.62",  state:"고체", desc:"불꽃놀이 빨간색 원료. 브라운관에 사용."},
+  {num:39, sym:"Y",  name:"이트륨",      period:5, group:3,  mass:"88.91",  state:"고체", desc:"LED·레이저 소재. 희토류 원소."},
+  {num:40, sym:"Zr", name:"지르코늄",    period:5, group:4,  mass:"91.22",  state:"고체", desc:"원자로 소재. 큐빅 보석 산화물 형태."},
+  {num:41, sym:"Nb", name:"나이오븀",    period:5, group:5,  mass:"92.91",  state:"고체", desc:"초전도체·강철 합금에 사용."},
+  {num:42, sym:"Mo", name:"몰리브데넘",  period:5, group:6,  mass:"95.96",  state:"고체", desc:"고강도 합금강. 효소의 보조 인자."},
+  {num:43, sym:"Tc", name:"테크네튬",    period:5, group:7,  mass:"(98)",   state:"고체", desc:"인공 원소. 방사성 의학 진단에 사용."},
+  {num:44, sym:"Ru", name:"루테늄",      period:5, group:8,  mass:"101.1",  state:"고체", desc:"백금족 금속. 전자 부품 코팅에 사용."},
+  {num:45, sym:"Rh", name:"로듐",        period:5, group:9,  mass:"102.9",  state:"고체", desc:"자동차 촉매변환기. 가장 비싼 금속 중 하나."},
+  {num:46, sym:"Pd", name:"팔라듐",      period:5, group:10, mass:"106.4",  state:"고체", desc:"촉매변환기·수소 저장 소재."},
+  {num:47, sym:"Ag", name:"은",          period:5, group:11, mass:"107.9",  state:"고체", desc:"전기 전도성 가장 높은 금속. 화폐·항균 소재."},
+  {num:48, sym:"Cd", name:"카드뮴",      period:5, group:12, mass:"112.4",  state:"고체", desc:"니켈-카드뮴 전지. 독성 중금속."},
+  {num:49, sym:"In", name:"인듐",        period:5, group:13, mass:"114.8",  state:"고체", desc:"스마트폰 터치스크린(ITO) 소재."},
+  {num:50, sym:"Sn", name:"주석",        period:5, group:14, mass:"118.7",  state:"고체", desc:"납땜·청동 합금. 식품 캔 도금."},
+  {num:51, sym:"Sb", name:"안티모니",    period:5, group:15, mass:"121.8",  state:"고체", desc:"난연제·합금 강화제."},
+  {num:52, sym:"Te", name:"텔루륨",      period:5, group:16, mass:"127.6",  state:"고체", desc:"태양전지·반도체 소재."},
+  {num:53, sym:"I",  name:"아이오딘",    period:5, group:17, mass:"126.9",  state:"고체", desc:"갑상선 호르몬 필수 성분. 소독제."},
+  {num:54, sym:"Xe", name:"제논",        period:5, group:18, mass:"131.3",  state:"기체", desc:"자동차 HID 헤드라이트·마취제."},
+  // 6주기
+  {num:55, sym:"Cs", name:"세슘",        period:6, group:1,  mass:"132.9",  state:"고체", desc:"원자시계에 사용. 매우 반응성 큰 금속."},
+  {num:56, sym:"Ba", name:"바륨",        period:6, group:2,  mass:"137.3",  state:"고체", desc:"X선 조영제. 불꽃놀이 초록색 원료."},
+  {num:57, sym:"La", name:"란타넘",      period:6, group:3,  mass:"138.9",  state:"고체", desc:"란타넘족 시작. 카메라 렌즈 소재."},
+  {num:72, sym:"Hf", name:"하프늄",      period:6, group:4,  mass:"178.5",  state:"고체", desc:"원자로 제어봉·반도체 소재."},
+  {num:73, sym:"Ta", name:"탄탈럼",      period:6, group:5,  mass:"180.9",  state:"고체", desc:"커패시터·수술 기구 소재."},
+  {num:74, sym:"W",  name:"텅스텐",      period:6, group:6,  mass:"183.8",  state:"고체", desc:"녹는점 가장 높은 금속. 전구 필라멘트."},
+  {num:75, sym:"Re", name:"레늄",        period:6, group:7,  mass:"186.2",  state:"고체", desc:"제트 엔진 합금. 희귀 금속."},
+  {num:76, sym:"Os", name:"오스뮴",      period:6, group:8,  mass:"190.2",  state:"고체", desc:"밀도가 가장 높은 원소."},
+  {num:77, sym:"Ir", name:"이리듐",      period:6, group:9,  mass:"192.2",  state:"고체", desc:"내식성 최강 금속. 만년필 촉에 사용."},
+  {num:78, sym:"Pt", name:"백금",        period:6, group:10, mass:"195.1",  state:"고체", desc:"촉매·보석·의료기기 소재."},
+  {num:79, sym:"Au", name:"금",          period:6, group:11, mass:"197.0",  state:"고체", desc:"부식 안 되는 귀금속. 화폐·전자부품."},
+  {num:80, sym:"Hg", name:"수은",        period:6, group:12, mass:"200.6",  state:"액체", desc:"상온에서 유일한 액체 금속. 온도계."},
+  {num:81, sym:"Tl", name:"탈륨",        period:6, group:13, mass:"204.4",  state:"고체", desc:"독성 금속. 적외선 감지기에 사용."},
+  {num:82, sym:"Pb", name:"납",          period:6, group:14, mass:"207.2",  state:"고체", desc:"자동차 배터리·방사선 차폐재. 독성 중금속."},
+  {num:83, sym:"Bi", name:"비스무트",    period:6, group:15, mass:"209.0",  state:"고체", desc:"의약품·화장품. 낮은 독성 금속."},
+  {num:84, sym:"Po", name:"폴로늄",      period:6, group:16, mass:"(209)",  state:"고체", desc:"방사성 원소. 퀴리 부인이 발견."},
+  {num:85, sym:"At", name:"아스타틴",    period:6, group:17, mass:"(210)",  state:"고체", desc:"가장 희귀한 자연 원소 중 하나. 방사성."},
+  {num:86, sym:"Rn", name:"라돈",        period:6, group:18, mass:"(222)",  state:"기체", desc:"방사성 비활성 기체. 건물 지하에서 발생."},
+  // 7주기
+  {num:87, sym:"Fr", name:"프랑슘",      period:7, group:1,  mass:"(223)",  state:"고체", desc:"가장 반응성 큰 알칼리 금속. 방사성."},
+  {num:88, sym:"Ra", name:"라듐",        period:7, group:2,  mass:"(226)",  state:"고체", desc:"방사성 원소. 퀴리 부인이 발견."},
+  {num:89, sym:"Ac", name:"악티늄",      period:7, group:3,  mass:"(227)",  state:"고체", desc:"악티늄족 시작. 방사성 원소."},
+  {num:104,sym:"Rf", name:"러더포듐",    period:7, group:4,  mass:"(267)",  state:"고체", desc:"인공 초중원소. 반감기 매우 짧음."},
+  {num:105,sym:"Db", name:"더브늄",      period:7, group:5,  mass:"(268)",  state:"고체", desc:"인공 초중원소."},
+  {num:106,sym:"Sg", name:"시보귬",      period:7, group:6,  mass:"(271)",  state:"고체", desc:"인공 초중원소."},
+  {num:107,sym:"Bh", name:"보륨",        period:7, group:7,  mass:"(272)",  state:"고체", desc:"인공 초중원소."},
+  {num:108,sym:"Hs", name:"하슘",        period:7, group:8,  mass:"(277)",  state:"고체", desc:"인공 초중원소."},
+  {num:109,sym:"Mt", name:"마이트너륨",  period:7, group:9,  mass:"(276)",  state:"?",    desc:"인공 초중원소. 성질 미확인."},
+  {num:110,sym:"Ds", name:"다름슈타튬",  period:7, group:10, mass:"(281)",  state:"?",    desc:"인공 초중원소."},
+  {num:111,sym:"Rg", name:"뢴트게늄",    period:7, group:11, mass:"(280)",  state:"?",    desc:"인공 초중원소."},
+  {num:112,sym:"Cn", name:"코페르니슘",  period:7, group:12, mass:"(285)",  state:"?",    desc:"인공 초중원소."},
+  {num:113,sym:"Nh", name:"니호늄",      period:7, group:13, mass:"(284)",  state:"?",    desc:"일본이 발견한 인공 원소."},
+  {num:114,sym:"Fl", name:"플레로븀",    period:7, group:14, mass:"(289)",  state:"?",    desc:"인공 초중원소."},
+  {num:115,sym:"Mc", name:"모스코븀",    period:7, group:15, mass:"(288)",  state:"?",    desc:"인공 초중원소."},
+  {num:116,sym:"Lv", name:"리버모륨",    period:7, group:16, mass:"(293)",  state:"?",    desc:"인공 초중원소."},
+  {num:117,sym:"Ts", name:"테네신",      period:7, group:17, mass:"(294)",  state:"?",    desc:"인공 초중원소."},
+  {num:118,sym:"Og", name:"오가네손",    period:7, group:18, mass:"(294)",  state:"?",    desc:"현재까지 발견된 가장 무거운 원소."},
+  // 란타넘족
+  {num:58, sym:"Ce", name:"세륨",         period:9,  group:0, mass:"140.1", state:"고체", desc:"가장 풍부한 희토류. 촉매·광택제."},
+  {num:59, sym:"Pr", name:"프라세오디뮴", period:9,  group:0, mass:"140.9", state:"고체", desc:"강력 영구자석 합금 소재."},
+  {num:60, sym:"Nd", name:"네오디뮴",     period:9,  group:0, mass:"144.2", state:"고체", desc:"세계 최강 영구자석(네오디뮴 자석) 원료."},
+  {num:61, sym:"Pm", name:"프로메튬",     period:9,  group:0, mass:"(145)", state:"고체", desc:"방사성 희토류 원소."},
+  {num:62, sym:"Sm", name:"사마륨",       period:9,  group:0, mass:"150.4", state:"고체", desc:"자석·원자로 제어재."},
+  {num:63, sym:"Eu", name:"유로퓸",       period:9,  group:0, mass:"152.0", state:"고체", desc:"TV·형광등 발광체."},
+  {num:64, sym:"Gd", name:"가돌리늄",     period:9,  group:0, mass:"157.3", state:"고체", desc:"MRI 조영제. 중성자 흡수재."},
+  {num:65, sym:"Tb", name:"터븀",         period:9,  group:0, mass:"158.9", state:"고체", desc:"형광체·자기변형 소재."},
+  {num:66, sym:"Dy", name:"디스프로슘",   period:9,  group:0, mass:"162.5", state:"고체", desc:"네오디뮴 자석 내열성 향상 소재."},
+  {num:67, sym:"Ho", name:"홀뮴",         period:9,  group:0, mass:"164.9", state:"고체", desc:"의료용 레이저·자성 소재."},
+  {num:68, sym:"Er", name:"어븀",         period:9,  group:0, mass:"167.3", state:"고체", desc:"광섬유 증폭기·의료 레이저."},
+  {num:69, sym:"Tm", name:"툴륨",         period:9,  group:0, mass:"168.9", state:"고체", desc:"X선 발생기. 희귀 희토류 중 하나."},
+  {num:70, sym:"Yb", name:"이터븀",       period:9,  group:0, mass:"173.1", state:"고체", desc:"레이저·원자시계 소재."},
+  {num:71, sym:"Lu", name:"루테튬",       period:9,  group:0, mass:"175.0", state:"고체", desc:"PET 스캐너. 가장 무거운 란타넘족."},
+  // 악티늄족
+  {num:90, sym:"Th", name:"토륨",         period:10, group:0, mass:"232.0", state:"고체", desc:"핵연료 후보. 방사성 원소."},
+  {num:91, sym:"Pa", name:"프로트악티늄", period:10, group:0, mass:"231.0", state:"고체", desc:"방사성 원소. 매우 희귀."},
+  {num:92, sym:"U",  name:"우라늄",       period:10, group:0, mass:"238.0", state:"고체", desc:"핵연료·핵폭탄 원료. 방사성."},
+  {num:93, sym:"Np", name:"넵투늄",       period:10, group:0, mass:"(237)", state:"고체", desc:"인공 초우라늄 원소."},
+  {num:94, sym:"Pu", name:"플루토늄",     period:10, group:0, mass:"(244)", state:"고체", desc:"핵폭탄·원자력 발전 연료."},
+  {num:95, sym:"Am", name:"아메리슘",     period:10, group:0, mass:"(243)", state:"고체", desc:"연기 감지기(화재경보기)에 사용."},
+  {num:96, sym:"Cm", name:"퀴륨",         period:10, group:0, mass:"(247)", state:"고체", desc:"방사성 동위원소. 우주 탐사선 전원."},
+  {num:97, sym:"Bk", name:"버클륨",       period:10, group:0, mass:"(247)", state:"고체", desc:"인공 방사성 원소."},
+  {num:98, sym:"Cf", name:"캘리포늄",     period:10, group:0, mass:"(251)", state:"고체", desc:"중성자 발생원. 암 치료 연구."},
+  {num:99, sym:"Es", name:"아인슈타이늄", period:10, group:0, mass:"(252)", state:"고체", desc:"핵실험 낙진에서 처음 발견."},
+  {num:100,sym:"Fm", name:"페르뮴",       period:10, group:0, mass:"(257)", state:"고체", desc:"인공 방사성 원소."},
+  {num:101,sym:"Md", name:"멘델레븀",     period:10, group:0, mass:"(258)", state:"고체", desc:"멘델레예프 기념 명명."},
+  {num:102,sym:"No", name:"노벨륨",       period:10, group:0, mass:"(259)", state:"고체", desc:"알프레드 노벨 기념 명명."},
+  {num:103,sym:"Lr", name:"로렌슘",       period:10, group:0, mass:"(266)", state:"고체", desc:"악티늄족 마지막 원소."},
+];
+
+// =====================================================
+//  그리드 빌드
+// =====================================================
+function buildTable(){
+    const table = document.getElementById('periodicTable');
+    const grid  = Array.from({length:10}, ()=> new Array(18).fill(null));
+
+    elements.forEach(el => {
+        if(el.period <= 7 && el.group > 0){
+            grid[el.period-1][el.group-1] = el;
+        } else if(el.period === 9){
+            grid[8][2 + (el.num - 58)] = el;
+        } else if(el.period === 10){
+            grid[9][2 + (el.num - 90)] = el;
+        }
+    });
+
+    for(let r = 0; r < 10; r++){
+        if(r === 7){
+            const sep = document.createElement('div');
+            sep.className = 'separator-row';
+            table.appendChild(sep);
+            continue;
+        }
+        for(let c = 0; c < 18; c++){
+            if(r===5 && c===2){
+                const lb = document.createElement('div');
+                lb.className = 'series-label';
+                lb.innerHTML = '57~71<br>란타넘족';
+                table.appendChild(lb); continue;
+            }
+            if(r===6 && c===2){
+                const lb = document.createElement('div');
+                lb.className = 'series-label';
+                lb.innerHTML = '89~103<br>악티늄족';
+                table.appendChild(lb); continue;
+            }
+            const el = grid[r][c];
+            if(el){
+                const div = document.createElement('div');
+                div.className = `element ${getTypeClass(el.num)}`;
+                div.innerHTML = `
+                    <span class="atomic-number">${el.num}</span>
+                    <span class="symbol">${el.sym}</span>
+                    <span class="ename">${el.name}</span>`;
+                div.addEventListener('click', ()=> openModal(el));
+                table.appendChild(div);
+            } else {
+                const empty = document.createElement('div');
+                empty.className = 'element empty';
+                table.appendChild(empty);
+            }
+        }
+    }
+}
+
+// =====================================================
+//  모달
+// =====================================================
+function openModal(el){
+    const color      = getTypeColor(el.num);
+    const typeName   = getTypeName(el.num);
+    const detailName = getDetailName(el);
+
+    // 헤더 배경색
+    document.getElementById('mHeader').style.background =
+        `linear-gradient(135deg, ${color}33, ${color}11)`;
+    document.getElementById('mHeader').style.borderBottom =
+        `1px solid ${color}44`;
+
+    // 심볼
+    document.getElementById('mNum').textContent  = el.num;
+    document.getElementById('mSym').textContent  = el.sym;
+    document.getElementById('mSym').style.color  = color;
+    document.getElementById('mMass').textContent = el.mass;
+
+    // 이름
+    document.getElementById('mName').textContent = el.name;
+
+    // 주기/족
+    const periodTxt =
+        el.period <= 7  ? `${el.period}주기` :
+        el.period === 9 ? '6주기 (란타넘족)' : '7주기 (악티늄족)';
+    const groupTxt = el.group > 0 ? `${el.group}족` : '별도 계열';
+    document.getElementById('mSub').textContent = `${periodTxt}  ·  ${groupTxt}`;
+
+    // 뱃지
+    document.getElementById('mBadges').innerHTML = `
+        <span class="badge" style="background:${color}22;border-color:${color};color:${color}">
+            ${typeName}
+        </span>
+        <span class="badge">
+            ${detailName}
+        </span>
+        <span class="badge">
+            상온 : ${el.state}
+        </span>`;
+
+    // 정보카드
+    document.getElementById('mInfo').innerHTML = `
+        <div class="info-card">
+            <div class="label">원자 번호</div>
+            <div class="value" style="color:${color}">${el.num}</div>
+        </div>
+        <div class="info-card">
+            <div class="label">원자량</div>
+            <div class="value">${el.mass}</div>
+        </div>
+        <div class="info-card">
+            <div class="label">주기 / 족</div>
+            <div class="value" style="font-size:0.78rem">${periodTxt}<br>${groupTxt}</div>
+        </div>`;
+
+    document.getElementById('mDesc').textContent = el.desc;
+    document.getElementById('modalOverlay').classList.add('active');
+}
+
+function closeModal(e){
+    if(e.target === document.getElementById('modalOverlay'))
+        document.getElementById('modalOverlay').classList.remove('active');
+}
+function closeModalDirect(){
+    document.getElementById('modalOverlay').classList.remove('active');
+}
+
+buildTable();
+</script>
+</body>
+</html>
+
+
+
+							<script>
+                            	
+// =====================================================
+//  분류 함수
+// =====================================================
+const METALLOID_NUMS = [5, 14, 32, 33, 51, 52, 84];
+const NONMETAL_NUMS  = [1, 2, 6, 7, 8, 9, 10,
+                        15, 16, 17, 18,
+                        34, 35, 36,
+                        53, 54,
+                        85, 86, 117, 118];
+
+function getTypeClass(num){
+    if(METALLOID_NUMS.includes(num)) return 'metalloid';
+    if(NONMETAL_NUMS.includes(num))  return 'nonmetal';
+    return 'metal';
+}
+
+function getTypeName(num){
+    if(METALLOID_NUMS.includes(num)) return '준금속';
+    if(NONMETAL_NUMS.includes(num))  return '비금속';
+    return '금속';
+}
+
+function getTypeColor(num){
+    if(METALLOID_NUMS.includes(num)) return '#4CAF82';
+    if(NONMETAL_NUMS.includes(num))  return '#5B8DEF';
+    return '#E8A838';
+}
+
+function getDetailName(el){
+    if(el.period === 9)  return '란타넘족 (금속)';
+    if(el.period === 10) return '악티늄족 (금속)';
+    const halogen = [9,17,35,53,85,117];
+    const noble   = [2,10,18,36,54,86,118];
+    if(METALLOID_NUMS.includes(el.num)) return '준금속';
+    if(noble.includes(el.num))   return '비활성 기체 (비금속)';
+    if(halogen.includes(el.num)) return '할로젠 (비금속)';
+    if(NONMETAL_NUMS.includes(el.num)) return '비금속';
+    if(el.group === 1) return '알칼리 금속';
+    if(el.group === 2) return '알칼리 토금속';
+    if(el.group >= 3 && el.group <= 12) return '전이 금속';
+    return '금속';
+}
+
+// =====================================================
+//  원소 데이터
+// =====================================================
+const elements = [
+  // 1주기
+  {num:1,  sym:"H",  name:"수소",        period:1, group:1,  mass:"1.008",  state:"기체", desc:"우주에서 가장 풍부한 원소. 연료전지, 물(H₂O)의 구성 성분."},
+  {num:2,  sym:"He", name:"헬륨",        period:1, group:18, mass:"4.003",  state:"기체", desc:"비활성 기체 중 가장 가벼움. 풍선·MRI 냉각제로 사용."},
+  // 2주기
+  {num:3,  sym:"Li", name:"리튬",        period:2, group:1,  mass:"6.941",  state:"고체", desc:"가장 가벼운 금속. 리튬이온 배터리 핵심 소재."},
+  {num:4,  sym:"Be", name:"베릴륨",      period:2, group:2,  mass:"9.012",  state:"고체", desc:"단단하고 가벼운 금속. 항공우주 소재로 사용."},
+  {num:5,  sym:"B",  name:"붕소",        period:2, group:13, mass:"10.81",  state:"고체", desc:"준금속. 반도체·유리 제조에 활용."},
+  {num:6,  sym:"C",  name:"탄소",        period:2, group:14, mass:"12.01",  state:"고체", desc:"생명의 기본 원소. 다이아몬드·흑연·탄소나노튜브 형성."},
+  {num:7,  sym:"N",  name:"질소",        period:2, group:15, mass:"14.01",  state:"기체", desc:"공기의 78% 차지. 비료·폭발물 원료."},
+  {num:8,  sym:"O",  name:"산소",        period:2, group:16, mass:"16.00",  state:"기체", desc:"공기의 21%. 호흡·연소에 필수."},
+  {num:9,  sym:"F",  name:"플루오린",    period:2, group:17, mass:"19.00",  state:"기체", desc:"가장 강한 산화제. 치약·테플론 코팅에 사용."},
+  {num:10, sym:"Ne", name:"네온",        period:2, group:18, mass:"20.18",  state:"기체", desc:"비활성 기체. 네온사인에 사용."},
+  // 3주기
+  {num:11, sym:"Na", name:"나트륨",      period:3, group:1,  mass:"22.99",  state:"고체", desc:"소금(NaCl)의 구성. 신경 신호 전달에 중요."},
+  {num:12, sym:"Mg", name:"마그네슘",    period:3, group:2,  mass:"24.31",  state:"고체", desc:"가벼운 금속. 합금·엽록소 구성 원소."},
+  {num:13, sym:"Al", name:"알루미늄",    period:3, group:13, mass:"26.98",  state:"고체", desc:"지각에서 가장 풍부한 금속. 캔·항공기 소재."},
+  {num:14, sym:"Si", name:"규소",        period:3, group:14, mass:"28.09",  state:"고체", desc:"반도체의 핵심 원소. 모래의 주성분."},
+  {num:15, sym:"P",  name:"인",          period:3, group:15, mass:"30.97",  state:"고체", desc:"DNA·ATP의 구성 성분. 비료에 필수."},
+  {num:16, sym:"S",  name:"황",          period:3, group:16, mass:"32.07",  state:"고체", desc:"노란색 비금속. 황산 제조·화약 원료."},
+  {num:17, sym:"Cl", name:"염소",        period:3, group:17, mass:"35.45",  state:"기체", desc:"소독제·표백제. 소금(NaCl)의 구성."},
+  {num:18, sym:"Ar", name:"아르곤",      period:3, group:18, mass:"39.95",  state:"기체", desc:"공기 중 세 번째로 많은 기체. 용접 보호가스."},
+  // 4주기
+  {num:19, sym:"K",  name:"칼륨",        period:4, group:1,  mass:"39.10",  state:"고체", desc:"세포 내 삼투압 조절. 비료의 주성분."},
+  {num:20, sym:"Ca", name:"칼슘",        period:4, group:2,  mass:"40.08",  state:"고체", desc:"뼈와 치아 구성. 시멘트·석회석의 주성분."},
+  {num:21, sym:"Sc", name:"스칸듐",      period:4, group:3,  mass:"44.96",  state:"고체", desc:"희토류 금속. 항공기 합금에 소량 사용."},
+  {num:22, sym:"Ti", name:"타이타늄",    period:4, group:4,  mass:"47.87",  state:"고체", desc:"강하고 가벼운 금속. 항공기·의료 임플란트."},
+  {num:23, sym:"V",  name:"바나듐",      period:4, group:5,  mass:"50.94",  state:"고체", desc:"강철 합금에 사용. 촉매 역할."},
+  {num:24, sym:"Cr", name:"크로뮴",      period:4, group:6,  mass:"52.00",  state:"고체", desc:"스테인리스강의 주요 성분. 도금에 사용."},
+  {num:25, sym:"Mn", name:"망가니즈",    period:4, group:7,  mass:"54.94",  state:"고체", desc:"철강 합금. 건전지 성분."},
+  {num:26, sym:"Fe", name:"철",          period:4, group:8,  mass:"55.85",  state:"고체", desc:"가장 많이 쓰이는 금속. 헤모글로빈 구성."},
+  {num:27, sym:"Co", name:"코발트",      period:4, group:9,  mass:"58.93",  state:"고체", desc:"배터리·합금 소재. 파란색 안료 원료."},
+  {num:28, sym:"Ni", name:"니켈",        period:4, group:10, mass:"58.69",  state:"고체", desc:"스테인리스강·동전 합금. 촉매 사용."},
+  {num:29, sym:"Cu", name:"구리",        period:4, group:11, mass:"63.55",  state:"고체", desc:"전기 전도성 우수. 전선·동전·배관."},
+  {num:30, sym:"Zn", name:"아연",        period:4, group:12, mass:"65.38",  state:"고체", desc:"도금·합금(황동). 인체 필수 미네랄."},
+  {num:31, sym:"Ga", name:"갈륨",        period:4, group:13, mass:"69.72",  state:"고체", desc:"LED·반도체 소재. 손 위에서 녹는 금속."},
+  {num:32, sym:"Ge", name:"저마늄",      period:4, group:14, mass:"72.63",  state:"고체", desc:"반도체 소재. 광섬유 케이블에 사용."},
+  {num:33, sym:"As", name:"비소",        period:4, group:15, mass:"74.92",  state:"고체", desc:"준금속. 반도체·독성 물질로 유명."},
+  {num:34, sym:"Se", name:"셀레늄",      period:4, group:16, mass:"78.97",  state:"고체", desc:"광전지·카메라 노출계에 사용."},
+  {num:35, sym:"Br", name:"브로민",      period:4, group:17, mass:"79.90",  state:"액체", desc:"상온에서 액체인 비금속 원소 중 하나."},
+  {num:36, sym:"Kr", name:"크립톤",      period:4, group:18, mass:"83.80",  state:"기체", desc:"비활성 기체. 형광등·레이저에 사용."},
+  // 5주기
+  {num:37, sym:"Rb", name:"루비듐",      period:5, group:1,  mass:"85.47",  state:"고체", desc:"반응성 강한 금속. GPS 원자시계에 활용."},
+  {num:38, sym:"Sr", name:"스트론튬",    period:5, group:2,  mass:"87.62",  state:"고체", desc:"불꽃놀이 빨간색 원료. 브라운관에 사용."},
+  {num:39, sym:"Y",  name:"이트륨",      period:5, group:3,  mass:"88.91",  state:"고체", desc:"LED·레이저 소재. 희토류 원소."},
+  {num:40, sym:"Zr", name:"지르코늄",    period:5, group:4,  mass:"91.22",  state:"고체", desc:"원자로 소재. 큐빅 보석 산화물 형태."},
+  {num:41, sym:"Nb", name:"나이오븀",    period:5, group:5,  mass:"92.91",  state:"고체", desc:"초전도체·강철 합금에 사용."},
+  {num:42, sym:"Mo", name:"몰리브데넘",  period:5, group:6,  mass:"95.96",  state:"고체", desc:"고강도 합금강. 효소의 보조 인자."},
+  {num:43, sym:"Tc", name:"테크네튬",    period:5, group:7,  mass:"(98)",   state:"고체", desc:"인공 원소. 방사성 의학 진단에 사용."},
+  {num:44, sym:"Ru", name:"루테늄",      period:5, group:8,  mass:"101.1",  state:"고체", desc:"백금족 금속. 전자 부품 코팅에 사용."},
+  {num:45, sym:"Rh", name:"로듐",        period:5, group:9,  mass:"102.9",  state:"고체", desc:"자동차 촉매변환기. 가장 비싼 금속 중 하나."},
+  {num:46, sym:"Pd", name:"팔라듐",      period:5, group:10, mass:"106.4",  state:"고체", desc:"촉매변환기·수소 저장 소재."},
+  {num:47, sym:"Ag", name:"은",          period:5, group:11, mass:"107.9",  state:"고체", desc:"전기 전도성 가장 높은 금속. 화폐·항균 소재."},
+  {num:48, sym:"Cd", name:"카드뮴",      period:5, group:12, mass:"112.4",  state:"고체", desc:"니켈-카드뮴 전지. 독성 중금속."},
+  {num:49, sym:"In", name:"인듐",        period:5, group:13, mass:"114.8",  state:"고체", desc:"스마트폰 터치스크린(ITO) 소재."},
+  {num:50, sym:"Sn", name:"주석",        period:5, group:14, mass:"118.7",  state:"고체", desc:"납땜·청동 합금. 식품 캔 도금."},
+  {num:51, sym:"Sb", name:"안티모니",    period:5, group:15, mass:"121.8",  state:"고체", desc:"난연제·합금 강화제."},
+  {num:52, sym:"Te", name:"텔루륨",      period:5, group:16, mass:"127.6",  state:"고체", desc:"태양전지·반도체 소재."},
+  {num:53, sym:"I",  name:"아이오딘",    period:5, group:17, mass:"126.9",  state:"고체", desc:"갑상선 호르몬 필수 성분. 소독제."},
+  {num:54, sym:"Xe", name:"제논",        period:5, group:18, mass:"131.3",  state:"기체", desc:"자동차 HID 헤드라이트·마취제."},
+  // 6주기
+  {num:55, sym:"Cs", name:"세슘",        period:6, group:1,  mass:"132.9",  state:"고체", desc:"원자시계에 사용. 매우 반응성 큰 금속."},
+  {num:56, sym:"Ba", name:"바륨",        period:6, group:2,  mass:"137.3",  state:"고체", desc:"X선 조영제. 불꽃놀이 초록색 원료."},
+  {num:57, sym:"La", name:"란타넘",      period:6, group:3,  mass:"138.9",  state:"고체", desc:"란타넘족 시작. 카메라 렌즈 소재."},
+  {num:72, sym:"Hf", name:"하프늄",      period:6, group:4,  mass:"178.5",  state:"고체", desc:"원자로 제어봉·반도체 소재."},
+  {num:73, sym:"Ta", name:"탄탈럼",      period:6, group:5,  mass:"180.9",  state:"고체", desc:"커패시터·수술 기구 소재."},
+  {num:74, sym:"W",  name:"텅스텐",      period:6, group:6,  mass:"183.8",  state:"고체", desc:"녹는점 가장 높은 금속. 전구 필라멘트."},
+  {num:75, sym:"Re", name:"레늄",        period:6, group:7,  mass:"186.2",  state:"고체", desc:"제트 엔진 합금. 희귀 금속."},
+  {num:76, sym:"Os", name:"오스뮴",      period:6, group:8,  mass:"190.2",  state:"고체", desc:"밀도가 가장 높은 원소."},
+  {num:77, sym:"Ir", name:"이리듐",      period:6, group:9,  mass:"192.2",  state:"고체", desc:"내식성 최강 금속. 만년필 촉에 사용."},
+  {num:78, sym:"Pt", name:"백금",        period:6, group:10, mass:"195.1",  state:"고체", desc:"촉매·보석·의료기기 소재."},
+  {num:79, sym:"Au", name:"금",          period:6, group:11, mass:"197.0",  state:"고체", desc:"부식 안 되는 귀금속. 화폐·전자부품."},
+  {num:80, sym:"Hg", name:"수은",        period:6, group:12, mass:"200.6",  state:"액체", desc:"상온에서 유일한 액체 금속. 온도계."},
+  {num:81, sym:"Tl", name:"탈륨",        period:6, group:13, mass:"204.4",  state:"고체", desc:"독성 금속. 적외선 감지기에 사용."},
+  {num:82, sym:"Pb", name:"납",          period:6, group:14, mass:"207.2",  state:"고체", desc:"자동차 배터리·방사선 차폐재. 독성 중금속."},
+  {num:83, sym:"Bi", name:"비스무트",    period:6, group:15, mass:"209.0",  state:"고체", desc:"의약품·화장품. 낮은 독성 금속."},
+  {num:84, sym:"Po", name:"폴로늄",      period:6, group:16, mass:"(209)",  state:"고체", desc:"방사성 원소. 퀴리 부인이 발견."},
+  {num:85, sym:"At", name:"아스타틴",    period:6, group:17, mass:"(210)",  state:"고체", desc:"가장 희귀한 자연 원소 중 하나. 방사성."},
+  {num:86, sym:"Rn", name:"라돈",        period:6, group:18, mass:"(222)",  state:"기체", desc:"방사성 비활성 기체. 건물 지하에서 발생."},
+  // 7주기
+  {num:87, sym:"Fr", name:"프랑슘",      period:7, group:1,  mass:"(223)",  state:"고체", desc:"가장 반응성 큰 알칼리 금속. 방사성."},
+  {num:88, sym:"Ra", name:"라듐",        period:7, group:2,  mass:"(226)",  state:"고체", desc:"방사성 원소. 퀴리 부인이 발견."},
+  {num:89, sym:"Ac", name:"악티늄",      period:7, group:3,  mass:"(227)",  state:"고체", desc:"악티늄족 시작. 방사성 원소."},
+  {num:104,sym:"Rf", name:"러더포듐",    period:7, group:4,  mass:"(267)",  state:"고체", desc:"인공 초중원소. 반감기 매우 짧음."},
+  {num:105,sym:"Db", name:"더브늄",      period:7, group:5,  mass:"(268)",  state:"고체", desc:"인공 초중원소."},
+  {num:106,sym:"Sg", name:"시보귬",      period:7, group:6,  mass:"(271)",  state:"고체", desc:"인공 초중원소."},
+  {num:107,sym:"Bh", name:"보륨",        period:7, group:7,  mass:"(272)",  state:"고체", desc:"인공 초중원소."},
+  {num:108,sym:"Hs", name:"하슘",        period:7, group:8,  mass:"(277)",  state:"고체", desc:"인공 초중원소."},
+  {num:109,sym:"Mt", name:"마이트너륨",  period:7, group:9,  mass:"(276)",  state:"?",    desc:"인공 초중원소. 성질 미확인."},
+  {num:110,sym:"Ds", name:"다름슈타튬",  period:7, group:10, mass:"(281)",  state:"?",    desc:"인공 초중원소."},
+  {num:111,sym:"Rg", name:"뢴트게늄",    period:7, group:11, mass:"(280)",  state:"?",    desc:"인공 초중원소."},
+  {num:112,sym:"Cn", name:"코페르니슘",  period:7, group:12, mass:"(285)",  state:"?",    desc:"인공 초중원소."},
+  {num:113,sym:"Nh", name:"니호늄",      period:7, group:13, mass:"(284)",  state:"?",    desc:"일본이 발견한 인공 원소."},
+  {num:114,sym:"Fl", name:"플레로븀",    period:7, group:14, mass:"(289)",  state:"?",    desc:"인공 초중원소."},
+  {num:115,sym:"Mc", name:"모스코븀",    period:7, group:15, mass:"(288)",  state:"?",    desc:"인공 초중원소."},
+  {num:116,sym:"Lv", name:"리버모륨",    period:7, group:16, mass:"(293)",  state:"?",    desc:"인공 초중원소."},
+  {num:117,sym:"Ts", name:"테네신",      period:7, group:17, mass:"(294)",  state:"?",    desc:"인공 초중원소."},
+  {num:118,sym:"Og", name:"오가네손",    period:7, group:18, mass:"(294)",  state:"?",    desc:"현재까지 발견된 가장 무거운 원소."},
+  // 란타넘족
+  {num:58, sym:"Ce", name:"세륨",         period:9,  group:0, mass:"140.1", state:"고체", desc:"가장 풍부한 희토류. 촉매·광택제."},
+  {num:59, sym:"Pr", name:"프라세오디뮴", period:9,  group:0, mass:"140.9", state:"고체", desc:"강력 영구자석 합금 소재."},
+  {num:60, sym:"Nd", name:"네오디뮴",     period:9,  group:0, mass:"144.2", state:"고체", desc:"세계 최강 영구자석(네오디뮴 자석) 원료."},
+  {num:61, sym:"Pm", name:"프로메튬",     period:9,  group:0, mass:"(145)", state:"고체", desc:"방사성 희토류 원소."},
+  {num:62, sym:"Sm", name:"사마륨",       period:9,  group:0, mass:"150.4", state:"고체", desc:"자석·원자로 제어재."},
+  {num:63, sym:"Eu", name:"유로퓸",       period:9,  group:0, mass:"152.0", state:"고체", desc:"TV·형광등 발광체."},
+  {num:64, sym:"Gd", name:"가돌리늄",     period:9,  group:0, mass:"157.3", state:"고체", desc:"MRI 조영제. 중성자 흡수재."},
+  {num:65, sym:"Tb", name:"터븀",         period:9,  group:0, mass:"158.9", state:"고체", desc:"형광체·자기변형 소재."},
+  {num:66, sym:"Dy", name:"디스프로슘",   period:9,  group:0, mass:"162.5", state:"고체", desc:"네오디뮴 자석 내열성 향상 소재."},
+  {num:67, sym:"Ho", name:"홀뮴",         period:9,  group:0, mass:"164.9", state:"고체", desc:"의료용 레이저·자성 소재."},
+  {num:68, sym:"Er", name:"어븀",         period:9,  group:0, mass:"167.3", state:"고체", desc:"광섬유 증폭기·의료 레이저."},
+  {num:69, sym:"Tm", name:"툴륨",         period:9,  group:0, mass:"168.9", state:"고체", desc:"X선 발생기. 희귀 희토류 중 하나."},
+  {num:70, sym:"Yb", name:"이터븀",       period:9,  group:0, mass:"173.1", state:"고체", desc:"레이저·원자시계 소재."},
+  {num:71, sym:"Lu", name:"루테튬",       period:9,  group:0, mass:"175.0", state:"고체", desc:"PET 스캐너. 가장 무거운 란타넘족."},
+  // 악티늄족
+  {num:90, sym:"Th", name:"토륨",         period:10, group:0, mass:"232.0", state:"고체", desc:"핵연료 후보. 방사성 원소."},
+  {num:91, sym:"Pa", name:"프로트악티늄", period:10, group:0, mass:"231.0", state:"고체", desc:"방사성 원소. 매우 희귀."},
+  {num:92, sym:"U",  name:"우라늄",       period:10, group:0, mass:"238.0", state:"고체", desc:"핵연료·핵폭탄 원료. 방사성."},
+  {num:93, sym:"Np", name:"넵투늄",       period:10, group:0, mass:"(237)", state:"고체", desc:"인공 초우라늄 원소."},
+  {num:94, sym:"Pu", name:"플루토늄",     period:10, group:0, mass:"(244)", state:"고체", desc:"핵폭탄·원자력 발전 연료."},
+  {num:95, sym:"Am", name:"아메리슘",     period:10, group:0, mass:"(243)", state:"고체", desc:"연기 감지기(화재경보기)에 사용."},
+  {num:96, sym:"Cm", name:"퀴륨",         period:10, group:0, mass:"(247)", state:"고체", desc:"방사성 동위원소. 우주 탐사선 전원."},
+  {num:97, sym:"Bk", name:"버클륨",       period:10, group:0, mass:"(247)", state:"고체", desc:"인공 방사성 원소."},
+  {num:98, sym:"Cf", name:"캘리포늄",     period:10, group:0, mass:"(251)", state:"고체", desc:"중성자 발생원. 암 치료 연구."},
+  {num:99, sym:"Es", name:"아인슈타이늄", period:10, group:0, mass:"(252)", state:"고체", desc:"핵실험 낙진에서 처음 발견."},
+  {num:100,sym:"Fm", name:"페르뮴",       period:10, group:0, mass:"(257)", state:"고체", desc:"인공 방사성 원소."},
+  {num:101,sym:"Md", name:"멘델레븀",     period:10, group:0, mass:"(258)", state:"고체", desc:"멘델레예프 기념 명명."},
+  {num:102,sym:"No", name:"노벨륨",       period:10, group:0, mass:"(259)", state:"고체", desc:"알프레드 노벨 기념 명명."},
+  {num:103,sym:"Lr", name:"로렌슘",       period:10, group:0, mass:"(266)", state:"고체", desc:"악티늄족 마지막 원소."},
+];
+
+// =====================================================
+//  그리드 빌드
+// =====================================================
+function buildTable(){
+    const table = document.getElementById('periodicTable');
+    const grid  = Array.from({length:10}, ()=> new Array(18).fill(null));
+
+    elements.forEach(el => {
+        if(el.period <= 7 && el.group > 0){
+            grid[el.period-1][el.group-1] = el;
+        } else if(el.period === 9){
+            grid[8][2 + (el.num - 58)] = el;
+        } else if(el.period === 10){
+            grid[9][2 + (el.num - 90)] = el;
+        }
+    });
+
+    for(let r = 0; r < 10; r++){
+        if(r === 7){
+            const sep = document.createElement('div');
+            sep.className = 'separator-row';
+            table.appendChild(sep);
+            continue;
+        }
+        for(let c = 0; c < 18; c++){
+            if(r===5 && c===2){
+                const lb = document.createElement('div');
+                lb.className = 'series-label';
+                lb.innerHTML = '57~71<br>란타넘족';
+                table.appendChild(lb); continue;
+            }
+            if(r===6 && c===2){
+                const lb = document.createElement('div');
+                lb.className = 'series-label';
+                lb.innerHTML = '89~103<br>악티늄족';
+                table.appendChild(lb); continue;
+            }
+            const el = grid[r][c];
+            if(el){
+                const div = document.createElement('div');
+                div.className = `element ${getTypeClass(el.num)}`;
+                div.innerHTML = `
+                    <span class="atomic-number">${el.num}</span>
+                    <span class="symbol">${el.sym}</span>
+                    <span class="ename">${el.name}</span>`;
+                div.addEventListener('click', ()=> openModal(el));
+                table.appendChild(div);
+            } else {
+                const empty = document.createElement('div');
+                empty.className = 'element empty';
+                table.appendChild(empty);
+            }
+        }
+    }
+}
+
+// =====================================================
+//  모달
+// =====================================================
+function openModal(el){
+    const color      = getTypeColor(el.num);
+    const typeName   = getTypeName(el.num);
+    const detailName = getDetailName(el);
+
+    // 헤더 배경색
+    document.getElementById('mHeader').style.background =
+        `linear-gradient(135deg, ${color}33, ${color}11)`;
+    document.getElementById('mHeader').style.borderBottom =
+        `1px solid ${color}44`;
+
+    // 심볼
+    document.getElementById('mNum').textContent  = el.num;
+    document.getElementById('mSym').textContent  = el.sym;
+    document.getElementById('mSym').style.color  = color;
+    document.getElementById('mMass').textContent = el.mass;
+
+    // 이름
+    document.getElementById('mName').textContent = el.name;
+
+    // 주기/족
+    const periodTxt =
+        el.period <= 7  ? `${el.period}주기` :
+        el.period === 9 ? '6주기 (란타넘족)' : '7주기 (악티늄족)';
+    const groupTxt = el.group > 0 ? `${el.group}족` : '별도 계열';
+    document.getElementById('mSub').textContent = `${periodTxt}  ·  ${groupTxt}`;
+
+    // 뱃지
+    document.getElementById('mBadges').innerHTML = `
+        <span class="badge" style="background:${color}22;border-color:${color};color:${color}">
+            ${typeName}
+        </span>
+        <span class="badge">
+            ${detailName}
+        </span>
+        <span class="badge">
+            상온 : ${el.state}
+        </span>`;
+
+    // 정보카드
+    document.getElementById('mInfo').innerHTML = `
+        <div class="info-card">
+            <div class="label">원자 번호</div>
+            <div class="value" style="color:${color}">${el.num}</div>
+        </div>
+        <div class="info-card">
+            <div class="label">원자량</div>
+            <div class="value">${el.mass}</div>
+        </div>
+        <div class="info-card">
+            <div class="label">주기 / 족</div>
+            <div class="value" style="font-size:0.78rem">${periodTxt}<br>${groupTxt}</div>
+        </div>`;
+
+    document.getElementById('mDesc').textContent = el.desc;
+    document.getElementById('modalOverlay').classList.add('active');
+}
+
+function closeModal(e){
+    if(e.target === document.getElementById('modalOverlay'))
+        document.getElementById('modalOverlay').classList.remove('active');
+}
+function closeModalDirect(){
+    document.getElementById('modalOverlay').classList.remove('active');
+}
+
+buildTable();
+
+
+							</script>
+                        </body>
+                        </html>
+                   
